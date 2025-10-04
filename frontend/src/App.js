@@ -1,19 +1,3 @@
-<<<<<<< HEAD
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import AdminDashboard from './components/AdminDashboard';
-import TracePage from './components/TracePage';
-import SimulationPage from './components/SimulationPage';
-function App() {
-  return (
-    <Router>
-      <div className="min-h-screen bg-gray-50">
-        <Routes>
-          <Route path="/" element={<AdminDashboard />} />
-          <Route path="/trace" element={<TracePage />} />
-          <Route path="/simulate" element={<SimulationPage />} />
-        </Routes>
-=======
 import React, { useEffect, useState, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import axios from 'axios';
@@ -119,7 +103,6 @@ function App() {
             <Route path="/" element={<div>Please select a page from the sidebar.</div>} />
           </Routes>
         </main>
->>>>>>> restore-detached
       </div>
     </Router>
   );

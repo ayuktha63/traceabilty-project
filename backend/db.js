@@ -8,12 +8,8 @@ db.serialize(() => {
     CREATE TABLE IF NOT EXISTS products (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
-<<<<<<< HEAD
-      trace_id TEXT UNIQUE NOT NULL
-=======
       trace_id TEXT NOT NULL UNIQUE,
       traceability_param TEXT
->>>>>>> restore-detached
     )
   `);
 
@@ -24,14 +20,10 @@ db.serialize(() => {
       product_id INTEGER NOT NULL,
       stage_name TEXT NOT NULL,
       stage_order INTEGER NOT NULL,
-<<<<<<< HEAD
-      FOREIGN KEY (product_id) REFERENCES products(id)
-=======
       parent_stage_id INTEGER,
       traceability_value REAL,
       FOREIGN KEY(product_id) REFERENCES products(id),
       FOREIGN KEY(parent_stage_id) REFERENCES stages(id)
->>>>>>> restore-detached
     )
   `);
 
@@ -69,18 +61,6 @@ db.serialize(() => {
       });
     }
   });
-<<<<<<< HEAD
-  db.run(`
-    CREATE TABLE IF NOT EXISTS sub_stages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      stage_id INTEGER,
-      sub_stage_name TEXT NOT NULL,
-      FOREIGN KEY (stage_id) REFERENCES stages(id)
-    )
-  `, (err) => {
-    if (err) console.error('❌ Error creating sub_stages table:', err.message);
-    else console.log('✅ Sub_stages table created or already exists');
-=======
 
   // Check and update schema for products table (remove traceability_value if it exists)
   db.all(`PRAGMA table_info(products)`, (err, columns) => {
@@ -120,7 +100,6 @@ db.serialize(() => {
         });
       });
     }
->>>>>>> restore-detached
   });
 
   // Create fields table

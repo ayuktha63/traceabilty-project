@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-<<<<<<< HEAD
-
-function StageSlider({ product, onStageAdded }) {
-  const [stages, setStages] = useState([]);
-  const [currentStageIndex, setCurrentStageIndex] = useState(0);
-  const [stageName, setStageName] = useState('');
-  const [subStageName, setSubStageName] = useState('');
-=======
 import { LockIcon } from 'lucide-react';
 
 function StageSlider({ product }) {
@@ -16,27 +8,17 @@ function StageSlider({ product }) {
   const [subStageName, setSubStageName] = useState('');
   const [subStageFields, setSubStageFields] = useState([{ name: '', value: '' }]);
   const [traceabilityValue, setTraceabilityValue] = useState('');
->>>>>>> restore-detached
   const [fields, setFields] = useState([{ name: '', value: '' }]);
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-<<<<<<< HEAD
-=======
   const [refreshKey, setRefreshKey] = useState(0);
   const [addingSubStageFor, setAddingSubStageFor] = useState(null);
->>>>>>> restore-detached
 
   const fetchStages = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(`http://localhost:3001/trace/${product.trace_id}`);
-<<<<<<< HEAD
-      setStages(response.data.stages);
-      const completed = response.data.stages.filter(s => s.fields.length > 0 || s.sub_stages?.some(sub => sub.fields.length > 0)).length;
-      setProgress((completed / (response.data.stages.length || 1)) * 100);
-      setError('');
-=======
       const stagesWithParentNames = response.data.stages.map(stage => ({
         ...stage,
         parent_stage_name: stage.parent_stage_id ? response.data.stages.find(s => s.id === stage.parent_stage_id)?.stage_name || 'Unknown' : null
@@ -50,7 +32,6 @@ function StageSlider({ product }) {
       setProgress((completed / (mainStages.length || 1)) * 100);
       setError('');
       setRefreshKey(prev => prev + 1);
->>>>>>> restore-detached
     } catch (error) {
       console.error('Error fetching stages:', error);
       setError('Failed to fetch stages. Please check the backend server.');
@@ -63,38 +44,6 @@ function StageSlider({ product }) {
     fetchStages();
   }, [fetchStages]);
 
-<<<<<<< HEAD
-  const addStage = async (e) => {
-    e.preventDefault();
-    if (!stageName.trim()) return setError('Stage name is required.');
-    setLoading(true);
-    try {
-      await axios.post(`http://localhost:3001/products/${product.id}/stages`, {
-        stage_name: stageName,
-        stage_order: stages.length + 1,
-      });
-      setStageName('');
-      await fetchStages();
-      onStageAdded();
-    } catch (error) {
-      console.error('Error adding stage:', error);
-      setError('Failed to add stage. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const addSubStage = async (e) => {
-    e.preventDefault();
-    if (!subStageName.trim()) return setError('Sub-stage name is required.');
-    setLoading(true);
-    try {
-      const currentStage = stages[currentStageIndex];
-      await axios.post(`http://localhost:3001/stages/${currentStage.id}/sub-stages`, {
-        sub_stage_name: subStageName,
-      });
-      setSubStageName('');
-=======
   const addSubStage = async (e) => {
     e.preventDefault();
     if (!subStageName.trim()) return setError('Sub-stage name is required.');
@@ -116,7 +65,6 @@ function StageSlider({ product }) {
       setSubStageFields([{ name: '', value: '' }]);
       setTraceabilityValue('');
       setAddingSubStageFor(null);
->>>>>>> restore-detached
       await fetchStages();
     } catch (error) {
       console.error('Error adding sub-stage:', error);
@@ -126,26 +74,6 @@ function StageSlider({ product }) {
     }
   };
 
-<<<<<<< HEAD
-  const addFields = async (e, subStageId = null) => {
-    e.preventDefault();
-    if (fields.every(f => !f.name.trim() || !f.value.trim())) {
-      return setError('At least one field is required.');
-    }
-    setLoading(true);
-    try {
-      const currentStage = stages[currentStageIndex];
-      const targetId = subStageId || currentStage.id;
-      const endpoint = subStageId 
-        ? `http://localhost:3001/sub-stages/${subStageId}/fields`
-        : `http://localhost:3001/stages/${targetId}/fields`;
-
-      for (const field of fields) {
-        if (field.name.trim() && field.value.trim()) {
-          await axios.post(endpoint, {
-            field_name: field.name,
-            field_value: field.value,
-=======
   const addFields = async (e) => {
     e.preventDefault();
     if (fields.every(f => !f.name.trim() || !f.value.trim())) {
@@ -163,17 +91,12 @@ function StageSlider({ product }) {
             field_name: field.name,
             field_value: field.value,
             traceability_value: parseFloat(traceabilityValue) || 0
->>>>>>> restore-detached
           });
         }
       }
       setFields([{ name: '', value: '' }]);
-<<<<<<< HEAD
-      setCurrentStageIndex(prev => Math.min(prev + 1, stages.length - 1));
-=======
       setTraceabilityValue('');
       setCurrentStageIndex(prev => Math.min(prev + 1, stages.filter(s => s.parent_stage_id === null).length - 1));
->>>>>>> restore-detached
       await fetchStages();
     } catch (error) {
       console.error('Error adding fields:', error);
@@ -183,31 +106,6 @@ function StageSlider({ product }) {
     }
   };
 
-<<<<<<< HEAD
-  const handleFieldChange = (index, key, value) => {
-    const newFields = [...fields];
-    newFields[index][key] = value;
-    setFields(newFields);
-  };
-
-  const addFieldInput = () => {
-    setFields([...fields, { name: '', value: '' }]);
-  };
-
-  return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg space-y-6">
-      <h2 className="text-2xl font-bold text-indigo-700">Manage Stages: {product.name}</h2>
-      <div className="text-sm text-gray-500">
-        Trace ID: <span className="font-mono">{product.trace_id}</span>
-      </div>
-
-      {loading && <p className="text-indigo-500 text-center">Loading...</p>}
-      {error && <p className="text-red-500 text-center">{error}</p>}
-
-      <div className="mb-4">
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div className="bg-indigo-600 h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
-=======
   const handleFieldChange = (index, key, value, isSubStage = false) => {
     const setFieldsFunc = isSubStage ? setSubStageFields : setFields;
     const fieldsArray = isSubStage ? subStageFields : fields;
@@ -259,166 +157,10 @@ function StageSlider({ product }) {
       <div className="mb-4">
         <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
           <div className="bg-indigo-600 h-3 transition-all duration-500" style={{ width: `${progress}%` }} />
->>>>>>> restore-detached
         </div>
         <p className="text-center text-sm text-gray-600 mt-1">{Math.round(progress)}% Complete</p>
       </div>
 
-<<<<<<< HEAD
-      <form onSubmit={addStage} className="flex gap-3 items-center">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            value={stageName}
-            onChange={(e) => setStageName(e.target.value)}
-            placeholder="Stage Name (e.g., Manufacturing)"
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-            title="Enter the name of the stage (e.g., Manufacturing, Packaging)"
-          />
-          <span className="absolute -top-6 left-2 text-sm text-gray-600">Stage Name</span>
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition"
-        >
-          Add Stage
-        </button>
-      </form>
-
-      {stages.length > 0 && (
-        <form onSubmit={addSubStage} className="flex gap-3 items-center">
-          <div className="relative flex-1">
-            <input
-              type="text"
-              value={subStageName}
-              onChange={(e) => setSubStageName(e.target.value)}
-              placeholder="Sub-Stage Name (e.g., Assembly)"
-              className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-              title="Enter the name of the sub-stage (e.g., Assembly, Quality Check)"
-            />
-            <span className="absolute -top-6 left-2 text-sm text-gray-600">Sub-Stage Name</span>
-          </div>
-          <button
-            type="submit"
-            disabled={loading || !stages[currentStageIndex]}
-            className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition"
-          >
-            Add Sub-Stage
-          </button>
-        </form>
-      )}
-
-      {stages.length > 0 && (
-        <>
-          <div className="overflow-x-auto">
-            <div className="flex items-center space-x-8 px-2 pb-4 relative w-max min-w-full">
-              {stages.map((stage, index) => {
-                const isCompleted = stage.fields.length > 0 || stage.sub_stages?.some(sub => sub.fields.length > 0);
-                const isActive = index === currentStageIndex;
-                const isLocked = index > stages.findIndex(s => s.fields.length === 0 && !s.sub_stages?.some(sub => sub.fields.length > 0));
-
-                return (
-                  <div key={stage.id} className="flex flex-col items-center text-center min-w-[100px]">
-                    <button
-                      onClick={() => setCurrentStageIndex(index)}
-                      disabled={isLocked}
-                      className={`rounded-full w-8 h-8 flex items-center justify-center transition 
-                        ${isCompleted ? 'bg-indigo-600 text-white' : 'bg-gray-300 text-gray-600'}
-                        ${isActive ? 'ring-2 ring-indigo-400' : ''}
-                        ${isLocked ? 'opacity-50 cursor-not-allowed' : 'hover:bg-indigo-500 hover:text-white'}
-                      `}
-                    >
-                      {index + 1}
-                    </button>
-                    <span className={`mt-2 text-sm ${isActive ? 'text-indigo-600 font-semibold' : 'text-gray-500'}`}>
-                      {stage.stage_name}
-                    </span>
-                  </div>
-                );
-              })}
-              <div className="absolute left-0 top-4 w-full h-0.5 bg-gray-300 -z-10"></div>
-            </div>
-          </div>
-
-          <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
-            <h4 className="text-lg font-semibold text-indigo-800 mb-4">
-              Details for: {stages[currentStageIndex]?.stage_name}
-            </h4>
-            <form onSubmit={addFields} className="space-y-4">
-              {fields.map((field, index) => (
-                <div key={index} className="flex gap-4">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      value={field.name}
-                      onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
-                      placeholder="Field Name (e.g., Cost)"
-                      className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-                      title="Enter the field name (e.g., Cost, Supplier)"
-                    />
-                    <span className="absolute -top-6 left-2 text-sm text-gray-600">Field Name</span>
-                  </div>
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      value={field.value}
-                      onChange={(e) => handleFieldChange(index, 'value', e.target.value)}
-                      placeholder="Field Value (e.g., 10.00)"
-                      className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-                      title="Enter the field value (e.g., 10.00, InkCorp)"
-                    />
-                    <span className="absolute -top-6 left-2 text-sm text-gray-600">Field Value</span>
-                  </div>
-                </div>
-              ))}
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={addFieldInput}
-                  className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition"
-                >
-                  + Add Field
-                </button>
-                <button
-                  type="submit"
-                  className="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700 transition"
-                  disabled={loading}
-                >
-                  Save Stage Data
-                </button>
-              </div>
-            </form>
-
-            {stages[currentStageIndex]?.sub_stages?.map((subStage) => (
-              <div key={subStage.id} className="mt-4 p-4 bg-gray-100 rounded-lg">
-                <h5 className="text-md font-semibold">{subStage.sub_stage_name}</h5>
-                <form onSubmit={(e) => addFields(e, subStage.id)} className="space-y-4">
-                  {fields.map((field, index) => (
-                    <div key={index} className="flex gap-4">
-                      <div className="relative flex-1">
-                        <input
-                          type="text"
-                          value={field.name}
-                          onChange={(e) => handleFieldChange(index, 'name', e.target.value)}
-                          placeholder="Field Name (e.g., Batch)"
-                          className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-                          title="Enter the field name (e.g., Batch, Ink Type)"
-                        />
-                        <span className="absolute -top-6 left-2 text-sm text-gray-600">Field Name</span>
-                      </div>
-                      <div className="relative flex-1">
-                        <input
-                          type="text"
-                          value={field.value}
-                          onChange={(e) => handleFieldChange(index, 'value', e.target.value)}
-                          placeholder="Field Value (e.g., A123)"
-                          className="w-full p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-                          title="Enter the field value (e.g., A123, Gel Blue)"
-                        />
-                        <span className="absolute -top-6 left-2 text-sm text-gray-600">Field Value</span>
-                      </div>
-=======
       {stages.filter(s => s.parent_stage_id === null).length > 0 ? (
         <>
           <div className="overflow-x-auto">
@@ -581,37 +323,18 @@ function StageSlider({ product }) {
                         placeholder="Field Value (e.g., Mumbai)"
                         className="flex-1 p-2 border rounded text-black"
                       />
->>>>>>> restore-detached
                     </div>
                   ))}
                   <div className="flex gap-3">
                     <button
                       type="button"
-<<<<<<< HEAD
-                      onClick={addFieldInput}
-                      className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition"
-=======
                       onClick={() => addFieldInput()}
                       className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
->>>>>>> restore-detached
                     >
                       + Add Field
                     </button>
                     <button
                       type="submit"
-<<<<<<< HEAD
-                      className="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700 transition"
-                      disabled={loading}
-                    >
-                      Save Sub-Stage Data
-                    </button>
-                  </div>
-                </form>
-              </div>
-            ))}
-          </div>
-        </>
-=======
                       className="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700"
                       disabled={loading}
                     >
@@ -627,7 +350,6 @@ function StageSlider({ product }) {
         </>
       ) : (
         <p className="text-center text-gray-500">No stages yet.</p>
->>>>>>> restore-detached
       )}
     </div>
   );

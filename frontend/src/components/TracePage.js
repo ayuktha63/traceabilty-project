@@ -1,36 +1,3 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import axios from 'axios';
-
-function TracePage() {
-  const [traceId, setTraceId] = useState('');
-  const [stages, setStages] = useState(null);
-  const [product, setProduct] = useState(null);
-  const [simulations, setSimulations] = useState([]);
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await axios.get(`http://localhost:3001/trace/${traceId}`);
-      setStages(response.data.stages);
-      setProduct(response.data.product);
-      setSimulations(response.data.simulations || []);
-      setError('');
-    } catch (err) {
-      setError('Invalid Trace ID or no data found');
-      setStages(null);
-      setProduct(null);
-      setSimulations([]);
-    }
-  };
-
-  return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
-      <h3 className="text-2xl font-bold text-indigo-700 mb-6 text-center">Trace Your Product</h3>
-
-      <form onSubmit={handleSubmit} className="flex items-center gap-4 mb-6">
-=======
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
@@ -83,77 +50,18 @@ function TracePage() {
     <div className="p-4 border rounded">
       <h3 className="text-xl font-semibold mb-2">Trace Product</h3>
       <form onSubmit={handleSubmit} className="mb-4">
->>>>>>> restore-detached
         <input
           type="text"
           value={traceId}
           onChange={(e) => setTraceId(e.target.value)}
           placeholder="Enter Trace ID (e.g., TRACE-1721429903123)"
-<<<<<<< HEAD
-          className="flex-1 p-2 border rounded focus:ring-2 focus:ring-indigo-500"
-        />
-        <button
-          type="submit"
-          className="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700 transition"
-        >
-=======
           className="w-full p-2 border rounded mb-2 text-black"
         />
         <button type="submit" className="bg-blue-500 text-white p-2 rounded">
->>>>>>> restore-detached
           Trace
         </button>
       </form>
 
-<<<<<<< HEAD
-      {error && <p className="text-red-500 text-center">{error}</p>}
-
-      {stages && product && (
-        <div className="space-y-6">
-          <h4 className="text-xl font-semibold text-indigo-700 text-center">
-            Product: {product.name}
-          </h4>
-          {simulations.length > 0 && (
-            <div className="bg-yellow-50 p-4 rounded-lg">
-              <h5 className="text-lg font-semibold text-yellow-800">Simulation Results</h5>
-              <ul className="space-y-2">
-                {simulations.map((sim, index) => (
-                  <li key={index}>
-                    {sim.field_name}: +{sim.additional_value}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="relative border-l-4 border-indigo-200 pl-6 space-y-6">
-            {stages.map((stage) => (
-              <div key={stage.id} className="relative bg-gray-50 p-4 rounded-lg shadow-sm hover:shadow-md transition">
-                <div className="absolute -left-3 top-4 w-6 h-6 bg-indigo-600 rounded-full border-2 border-white shadow"></div>
-                <h5 className="text-lg font-semibold text-indigo-700">{stage.stage_name}</h5>
-                <ul className="mt-2 space-y-1 text-gray-700">
-                  {stage.fields.map((field, idx) => (
-                    <li key={idx}>
-                      <span className="font-medium">{field.field_name}:</span> {field.field_value}
-                    </li>
-                  ))}
-                </ul>
-                {stage.sub_stages?.map((subStage) => (
-                  <div key={subStage.id} className="ml-4 mt-2">
-                    <h6 className="text-md font-semibold text-indigo-600">{subStage.sub_stage_name}</h6>
-                    <ul className="mt-1 space-y-1 text-gray-700">
-                      {subStage.fields.map((field, idx) => (
-                        <li key={idx}>
-                          <span className="font-medium">{field.field_name}:</span> {field.field_value}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-=======
       {error && <p className="text-red-500">{error}</p>}
       {stageTree.length > 0 && product ? (
         <div>
@@ -190,7 +98,6 @@ function TracePage() {
         </div>
       ) : (
         !error && traceId && <p className="text-gray-500">Searching or no stages found for this Trace ID.</p>
->>>>>>> restore-detached
       )}
     </div>
   );

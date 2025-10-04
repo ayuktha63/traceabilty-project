@@ -1,31 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
-<<<<<<< HEAD
-=======
-
->>>>>>> restore-detached
 const app = express();
 const PORT = 3001;
 
 app.use(cors());
 app.use(express.json());
 
-<<<<<<< HEAD
-// Create simulations table
-db.run(`
-  CREATE TABLE IF NOT EXISTS simulations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    product_id INTEGER,
-    field_name TEXT NOT NULL,
-    additional_value REAL NOT NULL,
-    FOREIGN KEY (product_id) REFERENCES products(id)
-  )
-`, (err) => {
-  if (err) console.error('❌ Error creating simulations table:', err.message);
-  else console.log('✅ Simulations table created or already exists');
-});
-=======
 // --- Helper function for checking alerts ---
 const checkAndTriggerAlerts = (stageId, traceabilityValue) => {
   db.get(`SELECT s.stage_name, s.product_id, p.trace_id FROM stages s JOIN products p ON s.product_id = p.id WHERE s.id = ?`, [stageId], (err, stageInfo) => {
@@ -36,7 +17,6 @@ const checkAndTriggerAlerts = (stageId, traceabilityValue) => {
 
     db.all(`SELECT * FROM rules WHERE stage_name = ?`, [stageInfo.stage_name], (err, rules) => {
       if (err || !rules) return;
->>>>>>> restore-detached
 
       rules.forEach(rule => {
         let triggered = false;
@@ -76,122 +56,18 @@ const checkAndTriggerAlerts = (stageId, traceabilityValue) => {
 
 // Create a new product with default stages
 app.post('/products', (req, res) => {
-<<<<<<< HEAD
-  const { name } = req.body;
-  if (!name) {
-    return res.status(400).json({ error: 'Name is required' });
-  }
-=======
   const { name, traceability_param, includeRecycling } = req.body;
->>>>>>> restore-detached
   const trace_id = `TRACE-${Date.now()}`;
   console.log(`[${new Date().toISOString()}] Creating product: ${name}, Trace ID: ${trace_id}, Traceability Param: ${traceability_param}, Include Recycling: ${includeRecycling}`);
 
   db.run(
-<<<<<<< HEAD
-    'INSERT INTO products (name, trace_id) VALUES (?, ?)',
-    [name, trace_id],
-=======
     `INSERT INTO products (name, trace_id, traceability_param) VALUES (?, ?, ?)`,
     [name, trace_id, traceability_param],
->>>>>>> restore-detached
     function (err) {
       if (err) {
         console.error(`[${new Date().toISOString()}] Error creating product: ${err.message}`);
         return res.status(500).json({ error: err.message });
       }
-<<<<<<< HEAD
-      console.log(`✅ Product created: ${name} (ID: ${this.lastID}, Trace ID: ${trace_id})`);
-      res.json({ id: this.lastID, name, trace_id });
-    }
-  );
-});
-
-app.post('/products/:productId/stages', (req, res) => {
-  const { productId } = req.params;
-  const { stage_name, stage_order } = req.body;
-
-  if (!stage_name || !stage_order) {
-    return res.status(400).json({ error: 'Stage name and order are required' });
-  }
-
-  db.run(
-    'INSERT INTO stages (product_id, stage_name, stage_order) VALUES (?, ?, ?)',
-    [productId, stage_name, stage_order],
-    function (err) {
-      if (err) {
-        console.error('❌ Error adding stage:', err.message);
-        return res.status(500).json({ error: err.message });
-      }
-      console.log(`✅ Added stage "${stage_name}" (ID: ${this.lastID}) to Product ID: ${productId}`);
-      res.json({ id: this.lastID, product_id: productId, stage_name, stage_order });
-    }
-  );
-});
-
-app.post('/stages/:stageId/sub-stages', (req, res) => {
-  const { stageId } = req.params;
-  const { sub_stage_name } = req.body;
-
-  if (!sub_stage_name) {
-    return res.status(400).json({ error: 'Sub-stage name is required' });
-  }
-
-  db.run(
-    'INSERT INTO sub_stages (stage_id, sub_stage_name) VALUES (?, ?)',
-    [stageId, sub_stage_name],
-    function (err) {
-      if (err) {
-        console.error('❌ Error adding sub-stage:', err.message);
-        return res.status(500).json({ error: err.message });
-      }
-      console.log(`✅ Added sub-stage "${sub_stage_name}" (ID: ${this.lastID}) to Stage ID: ${stageId}`);
-      res.json({ id: this.lastID, stage_id: stageId, sub_stage_name });
-    }
-  );
-});
-
-app.post('/stages/:stageId/fields', (req, res) => {
-  const { stageId } = req.params;
-  const { field_name, field_value } = req.body;
-
-  if (!field_name) {
-    return res.status(400).json({ error: 'Field name is required' });
-  }
-
-  db.run(
-    'INSERT INTO stage_fields (stage_id, field_name, field_value) VALUES (?, ?, ?)',
-    [stageId, field_name, field_value],
-    function (err) {
-      if (err) {
-        console.error('❌ Error adding field:', err.message);
-        return res.status(500).json({ error: err.message });
-      }
-      console.log(`✅ Field added to Stage ID ${stageId} ➜ ${field_name}: ${field_value}`);
-      res.json({ id: this.lastID, stage_id: stageId, field_name, field_value });
-    }
-  );
-});
-
-app.post('/sub-stages/:subStageId/fields', (req, res) => {
-  const { subStageId } = req.params;
-  const { field_name, field_value } = req.body;
-
-  if (!field_name) {
-    return res.status(400).json({ error: 'Field name is required' });
-  }
-
-  db.run(
-    'INSERT INTO sub_stage_fields (sub_stage_id, field_name, field_value) VALUES (?, ?, ?)',
-    [subStageId, field_name, field_value],
-    function (err) {
-      if (err) {
-        console.error('❌ Error adding field to sub-stage:', err.message);
-        return res.status(500).json({ error: err.message });
-      }
-      console.log(`✅ Field added to Sub-Stage ID ${subStageId} ➜ ${field_name}: ${field_value}`);
-      res.json({ id: this.lastID, sub_stage_id: subStageId, field_name, field_value });
-=======
       const productId = this.lastID;
       console.log(`[${new Date().toISOString()}] Product created successfully: ID ${productId}`);
 
@@ -225,7 +101,6 @@ app.post('/sub-stages/:subStageId/fields', (req, res) => {
       });
 
       res.json({ id: productId, name, trace_id, traceability_param });
->>>>>>> restore-detached
     }
   );
 });
@@ -250,43 +125,11 @@ app.post('/products/:productId/stages', (req, res) => {
   console.log(`[${new Date().toISOString()}] Adding sub-stage: ${stage_name} (Order: ${stage_order}, Parent: ${parent_stage_id}, Traceability Value: ${traceability_value}) to product ID: ${productId}`);
   const value = parseFloat(traceability_value) || 0;
 
-<<<<<<< HEAD
-  db.run('DELETE FROM products WHERE id = ?', [id], function (err) {
-    if (err) {
-      console.error('❌ Error deleting product:', err);
-      return res.status(500).json({ error: 'Failed to delete product' });
-    }
-    db.run('DELETE FROM stages WHERE product_id = ?', [id]);
-    db.run('DELETE FROM sub_stages WHERE stage_id IN (SELECT id FROM stages WHERE product_id = ?)', [id]);
-    db.run('DELETE FROM simulations WHERE product_id = ?', [id]);
-    res.json({ message: 'Product deleted successfully' });
-  });
-});
-
-app.get('/trace/:traceId', (req, res) => {
-  const { traceId } = req.params;
-
-  db.get('SELECT * FROM products WHERE trace_id = ?', [traceId], (err, product) => {
-    if (err) {
-      console.error('❌ Error fetching product:', err.message);
-      return res.status(500).json({ error: err.message });
-    }
-    if (!product) {
-      console.error('❌ Product not found for traceId:', traceId);
-      return res.status(404).json({ error: 'Product not found' });
-    }
-
-    db.all(
-      'SELECT * FROM stages WHERE product_id = ? ORDER BY stage_order ASC',
-      [product.id],
-      (err, stages) => {
-=======
   db.serialize(() => {
     db.run(
       `INSERT INTO stages (product_id, stage_name, stage_order, parent_stage_id, traceability_value) VALUES (?, ?, ?, ?, ?)`,
       [productId, stage_name, stage_order, parent_stage_id, value],
       function (err) {
->>>>>>> restore-detached
         if (err) {
           console.error(`[${new Date().toISOString()}] Error adding sub-stage: ${err.message}`);
           return res.status(500).json({ error: err.message });
@@ -295,83 +138,6 @@ app.get('/trace/:traceId', (req, res) => {
         console.log(`[${new Date().toISOString()}] Sub-stage added successfully: ID ${stageId}`);
         checkAndTriggerAlerts(stageId, value); // <-- TRIGGER ALERT CHECK
 
-<<<<<<< HEAD
-        db.all(
-          'SELECT * FROM simulations WHERE product_id = ?',
-          [product.id],
-          (err, simulations) => {
-            if (err) {
-              console.error('❌ Error fetching simulations:', err.message);
-              return res.status(500).json({ error: err.message });
-            }
-
-            const stagesWithFields = [];
-            let stageIndex = 0;
-
-            const fetchFieldsForStage = () => {
-              if (stageIndex >= stages.length) {
-                console.log(`✅ Returning product and stages for traceId: ${traceId}`);
-                return res.json({ product, stages: stagesWithFields, simulations });
-              }
-
-              const stage = stages[stageIndex];
-
-              db.all(
-                'SELECT * FROM stage_fields WHERE stage_id = ?',
-                [stage.id],
-                (err, fields) => {
-                  if (err) {
-                    console.error('❌ Error fetching stage fields:', err.message);
-                    return res.status(500).json({ error: err.message });
-                  }
-
-                  db.all(
-                    'SELECT * FROM sub_stages WHERE stage_id = ?',
-                    [stage.id],
-                    (err, subStages) => {
-                      if (err) {
-                        console.error('❌ Error fetching sub-stages:', err.message);
-                        return res.status(500).json({ error: err.message });
-                      }
-
-                      const subStagesWithFields = [];
-                      let subStageIndex = 0;
-
-                      const fetchFieldsForSubStage = () => {
-                        if (subStageIndex >= subStages.length) {
-                          stagesWithFields.push({ ...stage, fields: fields || [], sub_stages: subStagesWithFields });
-                          stageIndex++;
-                          return fetchFieldsForStage();
-                        }
-
-                        const subStage = subStages[subStageIndex];
-
-                        db.all(
-                          'SELECT * FROM sub_stage_fields WHERE sub_stage_id = ?',
-                          [subStage.id],
-                          (err, subFields) => {
-                            if (err) {
-                              console.error('❌ Error fetching sub-stage fields:', err.message);
-                              return res.status(500).json({ error: err.message });
-                            }
-                            subStagesWithFields.push({ ...subStage, fields: subFields || [] });
-                            subStageIndex++;
-                            fetchFieldsForSubStage();
-                          }
-                        );
-                      };
-
-                      fetchFieldsForSubStage();
-                    }
-                  );
-                }
-              );
-            };
-
-            fetchFieldsForStage();
-          }
-        );
-=======
         // Insert fields for the sub-stage
         if (fields && Array.isArray(fields) && fields.length > 0) {
           fields.forEach((field) => {
@@ -392,28 +158,17 @@ app.get('/trace/:traceId', (req, res) => {
         }
 
         res.json({ id: stageId, product_id: productId, stage_name, stage_order, parent_stage_id, traceability_value: value, fields });
->>>>>>> restore-detached
       }
     );
   });
 });
 
-<<<<<<< HEAD
-app.post('/simulate/:traceId', (req, res) => {
-  const { traceId } = req.params;
-  const { field_name, additional_value } = req.body;
-
-  if (!field_name || additional_value === undefined) {
-    return res.status(400).json({ error: 'Field name and additional value are required' });
-  }
-=======
 // Add a field to a stage with traceability value
 app.post('/stages/:stageId/fields', (req, res) => {
   const { field_name, field_value, traceability_value } = req.body;
   const { stageId } = req.params;
   console.log(`[${new Date().toISOString()}] Adding field: ${field_name} = ${field_value}, Traceability Value: ${traceability_value} to stage ID: ${stageId}`);
   const value = parseFloat(traceability_value) || 0;
->>>>>>> restore-detached
 
   db.serialize(() => {
     db.run(
@@ -455,18 +210,6 @@ app.get('/trace/:traceId', (req, res) => {
       return res.status(404).json({ error: 'Product not found' });
     }
 
-<<<<<<< HEAD
-    db.run(
-      'INSERT INTO simulations (product_id, field_name, additional_value) VALUES (?, ?, ?)',
-      [product.id, field_name, additional_value],
-      function (err) {
-        if (err) {
-          console.error('❌ Error saving simulation:', err.message);
-          return res.status(500).json({ error: err.message });
-        }
-        console.log(`✅ Simulation saved for Product ID: ${product.id}, Field: ${field_name}, Value: ${additional_value}`);
-        res.json({ id: this.lastID, product_id: product.id, field_name, additional_value });
-=======
     db.all(
       `SELECT * FROM stages WHERE product_id = ? ORDER BY stage_order ASC, parent_stage_id ASC, id ASC`,
       [product.id],
@@ -507,7 +250,6 @@ app.get('/trace/:traceId', (req, res) => {
             res.json({ product, stages: stagesWithFields });
           }
         );
->>>>>>> restore-detached
       }
     );
   });
